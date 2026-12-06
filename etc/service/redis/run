@@ -2,6 +2,8 @@
 
 trap 'echo "ERROR: $BASH_SOURCE:$LINENO $BASH_COMMAND" >&2' ERR
 
-chown redis:redis /data
+# The redis user and group are given their IDs when the image is built, so they can differ between image versions.
+# Files written under IDs of an earlier image version are given to the current redis user and group.
+find /data \( ! -user redis -o ! -group redis \) -exec chown -h redis:redis {} +
 
 exec chpst -u redis:redis /usr/local/bin/redis-server --dir /data/ --protected-mode no --include '/etc/redis/conf.d/*.conf'

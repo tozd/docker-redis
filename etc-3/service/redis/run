@@ -2,7 +2,9 @@
 
 trap 'echo "ERROR: $BASH_SOURCE:$LINENO $BASH_COMMAND" >&2' ERR
 
-chown redis:redis /data
+# The redis user and group are given their IDs when the image is built, so they can differ between image versions.
+# Files written under IDs of an earlier image version are given to the current redis user and group.
+find /data \( ! -user redis -o ! -group redis \) -exec chown -h redis:redis {} +
 
 # Redis versions before 7 do not support wildcard includes.
 # We enable nullglob so that no files have to exist and cat from /dev/null
